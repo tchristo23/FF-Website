@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>League Central</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1118;--p:#171c27;--l:#262e3f;--t:#e9edf5;--m:#8f9ab0;--r:#ff3d4f;--g:#f6c445;--gr:#35d08a}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--t);font:16px/1.5 "Source Sans 3",system-ui,sans-serif}
+h1,h2,h3,.hd{font-family:"Barlow Condensed","Arial Narrow",sans-serif}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}
+.hero{background:repeating-linear-gradient(135deg,#d9283a 0 14px,#ff3d4f 14px 28px);padding:22px 20px;display:flex;gap:16px;align-items:center}
+.hero img{width:72px;height:72px;border-radius:12px;border:3px solid #fff}
+.hero h1{font-size:clamp(34px,8vw,60px);font-weight:800;line-height:.95;text-shadow:0 2px 0 #0006}
+.hero p{font-weight:600}
+nav{display:flex;gap:4px;overflow-x:auto;background:#0a0d13;padding:0 12px;border-bottom:1px solid var(--l);position:sticky;top:0;z-index:5}
+nav a{padding:12px 14px;font:700 19px "Barlow Condensed",sans-serif;color:var(--m);white-space:nowrap;border-bottom:4px solid transparent}
+nav a.on{color:#fff;border-color:var(--g)}
+.tick{display:flex;gap:10px;overflow-x:auto;padding:12px 20px;background:#0a0d13}
+.game{flex:0 0 185px;background:var(--p);border-radius:8px;padding:8px 10px;font-size:14px}.game div{display:flex;justify-content:space-between;gap:8px}.game span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.game .w{font-weight:600}.game .x{color:var(--m)}
+main{max-width:1100px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px}
+main.one{grid-template-columns:1fr}@media(max-width:800px){main{grid-template-columns:1fr}}
+h2{font-size:26px;font-weight:700;margin-bottom:10px;border-left:5px solid var(--r);padding-left:10px}section{margin-bottom:28px}
+.lead{background:linear-gradient(135deg,#2a3350,#171c27);border-radius:10px;padding:22px;border-top:4px solid var(--g)}
+.lead h3{font-size:42px;line-height:1.02;font-weight:800;margin:6px 0 8px}
+.tag{display:inline-block;background:var(--g);color:#111;font-weight:700;font-size:13px;padding:1px 8px;border-radius:3px}.tag.trade{background:var(--r);color:#fff}.tag.waiver{background:var(--gr)}.tag.drama{background:#b57cff;color:#fff}
+.sub{color:var(--m);font-size:14px}
+.st{display:grid;grid-template-columns:48px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--l)}.st.n{grid-template-columns:1fr}
+.st img{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--p)}.st h3{font-size:21px;font-weight:700;line-height:1.15;margin:2px 0}
+.gr{display:inline-block;min-width:34px;text-align:center;font:800 18px "Barlow Condensed";background:var(--p);border:2px solid var(--g);border-radius:6px;margin-right:6px;color:var(--g)}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:7px 4px;border-bottom:1px solid var(--l);text-align:right}td:nth-child(2),th:nth-child(2){text-align:left}th{color:var(--m);font-size:13px}td:first-child{color:var(--m);width:26px}
+tr.cut td{border-bottom:3px dashed var(--r)}
+.chip{font-size:12px;font-weight:700;padding:1px 7px;border-radius:10px;background:var(--l)}.chip.in{background:var(--gr);color:#041}.chip.bub{background:var(--g);color:#111}.chip.out{background:#4a2630;color:#ffb3bb}
+.up{color:var(--gr)}.dn{color:var(--r)}
+.nm{display:flex;align-items:center;gap:8px}.nm img{width:22px;height:22px;border-radius:50%}
+ul{list-style:none;padding:0}li.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--l)}li b{color:var(--g)}
+.bars{display:flex;align-items:flex-end;gap:4px;height:90px}.bars div{flex:1;background:var(--r);border-radius:3px 3px 0 0;position:relative}.bars span{position:absolute;top:-16px;font-size:10px;left:0;right:0;text-align:center;color:var(--m)}
+.pos{display:inline-block;width:34px;font-size:12px;font-weight:700;color:var(--g)}
+details{margin-top:10px}summary{cursor:pointer;color:var(--m)}
+.msg{padding:40px 20px;max-width:520px;margin:0 auto;text-align:center}.msg input{width:100%;padding:12px;border-radius:8px;border:1px solid var(--l);background:var(--p);color:var(--t);font:inherit;margin:14px 0 10px}
+.msg button{background:var(--r);color:#fff;border:0;border-radius:8px;padding:11px 22px;font:700 18px "Barlow Condensed";cursor:pointer}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+</style></head><body>
+<div id="app"></div>
+<script>
+/* ---- COMMISSIONER'S DESK: paste group-chat drama here (Sleeper's public API has no chat) ---- */
+const GROUP_CHAT=[
+ // {title:"Dave demands a trade review", body:"Dave said the trade was 'highway robbery' then immediately proposed the same trade to someone else."},
+];
+const DEFAULT_LEAGUE="1377019344231350272";
+const API="https://api.sleeper.app/v1";
+const get=u=>fetch(API+u).then(r=>{if(!r.ok)throw 0;return r.json()});
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const f=n=>(+n).toFixed(2),f1=n=>(+n).toFixed(1),avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const app=document.getElementById("app");let S,LID=new URLSearchParams(location.search).get("league");
+try{LID=LID||localStorage.getItem("leagueId")}catch(e){}LID=LID||DEFAULT_LEAGUE;
+
+function ask(err){app.innerHTML=`<div class="msg"><h2 style="border:0">Connect your league</h2><p class="sub">Your league ID is the number at the end of your league's URL on sleeper.com.</p>${err?`<p style="color:var(--r)">${esc(err)}</p>`:""}<input id="lid" inputmode="numeric" placeholder="League ID"><button id="go">Load league</button></div>`;
+ document.getElementById("go").onclick=()=>{const v=document.getElementById("lid").value.trim();if(v){try{localStorage.setItem("leagueId",v)}catch(e){}LID=v;load()}}}
+
+async function load(){
+ app.innerHTML='<p class="msg sub">Loading league…</p>';
+ try{
+  const [lg,users,rosters,st]=await Promise.all([get(`/league/${LID}`),get(`/league/${LID}/users`),get(`/league/${LID}/rosters`),get("/state/nfl")]);
+  const wk=Math.min(Math.max(st.season_type==="regular"?st.week:18,1),18),ws=[...Array(wk).keys()].map(i=>i+1);
+  const [tx,M,P]=await Promise.all([Promise.all(ws.map(w=>get(`/league/${LID}/transactions/${w}`).catch(()=>[]))),Promise.all(ws.map(w=>get(`/league/${LID}/matchups/${w}`).catch(()=>[]))),get("/players/nfl").catch(()=>({}))]);
+  build(lg,users,rosters,tx.flat(),M,P);route()
+ }catch(e){console.error(e);ask("Couldn't load that league. Check the ID.")}
+}
+
+function build(lg,users,rosters,txs,M,P){
+ const U={};users.forEach(u=>U[u.user_id]=u);const T={};
+ rosters.forEach(r=>{const u=U[r.owner_id]||{};T[r.roster_id]={id:r.roster_id,name:u.metadata?.team_name||u.display_name||"Team "+r.roster_id,av:u.avatar,w:r.settings.wins,l:r.settings.losses,t:r.settings.ties,pf:r.settings.fpts+(r.settings.fpts_decimal||0)/100,r}});
+ let sw=0;M.forEach((m,i)=>{if(m.some(x=>x.points>0))sw=i+1});
+ const R={},PP={},G={};Object.keys(T).forEach(k=>R[k]=[]);
+ for(let w=1;w<=sw;w++){PP[w]={};G[w]=[];const g={};M[w-1].forEach(m=>{Object.assign(PP[w],m.players_points||{});if(m.matchup_id)(g[m.matchup_id]=g[m.matchup_id]||[]).push(m)});
+  Object.values(g).filter(x=>x.length==2).forEach(([a,b])=>{G[w].push([a,b]);R[a.roster_id].push({w,pts:a.points,opp:b.roster_id,op:b.points,win:a.points>b.points});R[b.roster_id].push({w,pts:b.points,opp:a.roster_id,op:a.points,win:b.points>a.points})})}
+ S={lg,T,R,PP,P,sw,M,txs,rosters};
+}
+const tn=id=>S.T[id]?.name||"Unknown",tl=id=>`<a href="#team-${id}">${esc(tn(id))}</a>`;
+const pn=id=>S.P[id]?.full_name||(/^[A-Z]{2,3}$/.test(id)?id+" D/ST":"Player "+id),pp=id=>S.P[id]?.position||"";
+const streak=id=>{const r=S.R[id];let n=0;for(let i=r.length-1;i>=0&&r[i].win===r[r.length-1].win;i--)n++;return r.length?{n,win:r[r.length-1].win}:{n:0}};
+const ago=ts=>{const m=(Date.now()-ts)/6e4;return m<60?Math.max(1,Math.round(m))+"m ago":m<1440?Math.round(m/60)+"h ago":Math.round(m/1440)+"d ago"};
+
+function power(cap){const o=Object.keys(S.T).map(id=>{const r=S.R[id].filter(x=>x.w<=cap),pts=r.map(x=>x.pts);const a=avg(pts),l3=avg(pts.slice(-3)),wp=r.length?r.filter(x=>x.win).length/r.length:0;return{id,a,l3,wp,s:.4*a+.4*l3+30*wp}});return o.sort((x,y)=>y.s-x.s)}
+function blurb(p,rank,n){const s=streak(p.id);if(rank==1)return"The team everyone is chasing.";if(s.n>=3)return s.win?`Won ${s.n} straight. Suspiciously hot.`:`Lost ${s.n} straight. Send help.`;if(p.l3>p.a+10)return"Heating up at the right time.";if(p.l3<p.a-10)return"Cooling off fast.";if(rank==n)return"Bottom of the barrel. Respectfully.";return"Doing just enough to stay interesting."}
+
+function optimal(m){const slots=S.lg.roster_positions.filter(x=>x!="BN"),pool=Object.entries(m.players_points||{}).map(([id,p])=>({id,p,pos:pp(id)})).sort((a,b)=>b.p-a.p),used=new Set();let tot=0;
+ const take=ok=>{const x=pool.find(y=>!used.has(y.id)&&ok(y.pos));if(x){used.add(x.id);tot+=x.p}};
+ slots.filter(s=>!/FLEX/.test(s)).forEach(s=>take(p=>p==s));slots.filter(s=>/FLEX/.test(s)).forEach(()=>take(p=>["RB","WR","TE"].includes(p)));return tot}
+
+function tradeHTML(t){const w0=t.leg||0;return t.roster_ids.map(rid=>{
+ const got=Object.entries(t.adds||{}).filter(([,r])=>r==rid).map(([p])=>p),sent=Object.entries(t.drops||{}).filter(([,r])=>r==rid).map(([p])=>p);
+ const picks=(t.draft_picks||[]).filter(d=>d.owner_id==rid).map(d=>`${d.season} Rd ${d.round} pick`);
+ const sum=ids=>ids.reduce((a,id)=>{for(let w=w0+1;w<=S.sw;w++)a+=S.PP[w]?.[id]||0;return a},0);const net=sum(got)-sum(sent);
+ const gr=S.sw<=w0?"?":net>=60?"A+":net>=35?"A":net>=20?"B+":net>=8?"B":net>-8?"C":net>-20?"D+":net>-35?"D":"F";
+ return `<div style="margin-top:6px"><span class="gr">${gr}</span>${tl(rid)} get ${esc(got.map(pn).concat(picks).join(", ")||"nothing")} <span class="sub">(${gr=="?"?"grade pending":(net>=0?"+":"")+f1(net)+" pts since the deal"})</span></div>`}).join("")}
+
+function newsItems(){return S.txs.filter(t=>t.status==="complete"&&t.type!=="commissioner").sort((a,b)=>b.created-a.created).map(t=>{
+ const a=Object.keys(t.adds||{}),d=Object.keys(t.drops||{}),rid=t.roster_ids?.[0];
+ if(t.type==="trade")return{k:"trade",tag:"Trade alert",h:t.roster_ids.map(tn).join(" and ")+" make a deal",html:tradeHTML(t),ts:t.created,pid:a[0],ids:t.roster_ids};
+ return{k:t.type==="waiver"?"waiver":"fa",tag:t.type==="waiver"?"Waivers":"Free agent",h:a[0]?`${tn(rid)} ${t.type==="waiver"?"claim":"add"} ${pn(a[0])}`:`${tn(rid)} cut ${pn(d[0])}`,html:d[0]&&a[0]?`<span class="sub">Dropped ${esc(pn(d[0]))}</span>`:"",ts:t.created,pid:(a[0]||d[0]),ids:[rid]}})}
+const newsHTML=n=>`<article class="st"><img alt="" loading="lazy" src="https://sleepercdn.com/content/nfl/players/thumb/${esc(n.pid)}.jpg" onerror="this.style.visibility='hidden'"><div><span class="tag ${n.k}">${n.tag}</span> <span class="sub">${ago(n.ts)}</span><h3>${esc(n.h)}</h3>${n.html}</div></article>`;
+
+function stories(){const out=[],w=S.sw,g=S.G?.[w]||[];const gm=(S.G=S.G||{},0);return out}
+function home(){
+ const w=S.sw,pairs=[];Object.values(S.T).forEach(()=>0);
+ const games=[];const seen=new Set();Object.keys(S.T).forEach(id=>{const x=S.R[id].find(r=>r.w===w);if(x&&!seen.has(id+"-"+x.opp)){seen.add(x.opp+"-"+id);games.push(x.win?[{id,p:x.pts},{id:x.opp,p:x.op}]:[{id:x.opp,p:x.op},{id,p:x.pts}])}});
+ const st=[];
+ if(games.length){const by=[...games].sort((a,b)=>(b[0].p-b[1].p)-(a[0].p-a[1].p)),bl=by[0],cl=by[by.length-1];
+  st.push({tag:"Blowout",h:`${tn(bl[0].id)} flattens ${tn(bl[1].id)} by ${f(bl[0].p-bl[1].p)}`,s:`${f(bl[0].p)} to ${f(bl[1].p)}`});
+  if(cl!==bl)st.push({tag:"Nail-biter",h:`${tn(cl[0].id)} escapes ${tn(cl[1].id)} by ${f(cl[0].p-cl[1].p)}`,s:`${f(cl[0].p)} to ${f(cl[1].p)}`});
+  const all=games.flat().sort((a,b)=>b.p-a.p);st.push({tag:"High score",h:`${tn(all[0].id)} tops the league with ${f(all[0].p)}`,s:`Week ${w} best`});
+  const lo=all[all.length-1];st.push({tag:"Rough week",h:`${tn(lo.id)} drags in with ${f(lo.p)}`,s:"The bench would like a word."});
+  let bb=null;S.M[w-1].forEach(m=>{const d=optimal(m)-m.points;if(!bb||d>bb.d)bb={d,id:m.roster_id}});if(bb&&bb.d>5)st.push({tag:"Bench blunder",h:`${tn(bb.id)} left ${f1(bb.d)} points on the bench`,s:"Perfect lineup would have changed everything."});
+  const ss=Object.keys(S.T).map(id=>({id,...streak(id)}));const ws=ss.filter(x=>x.win).sort((a,b)=>b.n-a.n)[0],ls=ss.filter(x=>x.n&&!x.win).sort((a,b)=>b.n-a.n)[0];
+  if(ws&&ws.n>=3)st.push({tag:"Hot streak",h:`${tn(ws.id)} has won ${ws.n} straight`,s:"Somebody check their lineup for witchcraft."});
+  if(ls&&ls.n>=3)st.push({tag:"Cold streak",h:`${tn(ls.id)} has lost ${ls.n} straight`,s:"Thoughts and prayers."})}
+ GROUP_CHAT.forEach(c=>st.push({tag:"From the group chat",k:"drama",h:c.title,s:c.body}));
+ const news=newsItems(),main=news.filter(n=>n.k!=="fa").slice(0,12),fa=news.filter(n=>n.k==="fa").slice(0,10);
+ const lead=st[0],top=[];S.M[w-1]?.forEach(m=>(m.starters||[]).forEach(id=>top.push({id,p:m.players_points?.[id]||0,r:m.roster_id})));top.sort((a,b)=>b.p-a.p);
+ return `${games.length?`<div class="tick">${games.map(g=>`<div class="game"><div class="w"><span>${esc(tn(g[0].id))}</span><span>${f(g[0].p)}</span></div><div class="x"><span>${esc(tn(g[1].id))}</span><span>${f(g[1].p)}</span></div></div>`).join("")}</div>`:""}
+ <main><div>${lead?`<section><div class="lead"><span class="tag">${lead.tag}</span><h3>${esc(lead.h)}</h3><p class="sub">${esc(lead.s)}</p></div></section>`:""}
+ <section><h2>Latest news</h2>${main.map(newsHTML).join("")||'<p class="sub">No trades or waiver claims yet.</p>'}
+ ${fa.length?`<details><summary>Free agent moves (${fa.length})</summary>${fa.map(newsHTML).join("")}</details>`:""}</section></div>
+ <aside><section><h2>Week ${w} storylines</h2>${st.slice(1).map(s=>`<div class="st n"><div><span class="tag ${s.k||""}">${s.tag}</span><h3>${esc(s.h)}</h3><p class="sub">${esc(s.s)}</p></div></div>`).join("")}</section>
+ ${top.length?`<section><h2>Top performers</h2><ul>${top.slice(0,8).map(p=>`<li class="row"><span>${esc(pn(p.id))}<br><span class="sub">${tl(p.r)}</span></span><b>${f(p.p)}</b></li>`).join("")}</ul></section>`:""}</aside></main>`}
+
+function powerPage(){const now=power(S.sw),prev=power(S.sw-1).map(x=>x.id);
+ return `<main class="one"><section><h2>Power rankings</h2><p class="sub" style="margin-bottom:8px">Blends season scoring, the last 3 weeks, and win rate.</p><table><tr><th></th><th>Team</th><th>Avg</th><th>L3</th></tr>${now.map((p,i)=>{const d=prev.indexOf(p.id)-i;return `<tr><td>${i+1}</td><td>${tl(p.id)} <span class="${d>0?"up":"dn"}">${d>0?"▲"+d:d<0?"▼"+-d:""}</span><br><span class="sub">${esc(blurb(p,i+1,now.length))}</span></td><td>${f1(p.a)}</td><td>${f1(p.l3)}</td></tr>`}).join("")}</table></section></main>`}
+
+function racePage(){const s=S.lg.settings,n=s.playoff_teams||6,rem=Math.max((s.playoff_week_start||14)-1-S.sw,0);
+ const st=Object.values(S.T).sort((a,b)=>b.w-a.w||b.pf-a.pf),cut=st[n-1]?.w??0,nxt=st[n]?.w??-1;
+ const stat=(t,i)=>i<n?(t.w-nxt>rem?["Clinched","in"]:["In position","in"]):(t.w+rem<cut?["Eliminated","out"]:cut-t.w<=1?["Bubble","bub"]:["Chasing",""]);
+ return `<main class="one"><section><h2>Playoff race</h2><p class="sub" style="margin-bottom:8px">Top ${n} make it. ${rem} regular-season game${rem==1?"":"s"} left. Ties broken by points for.</p><table><tr><th></th><th>Team</th><th>W-L</th><th>PF</th><th></th></tr>${st.map((t,i)=>{const [a,c]=stat(t,i);return `<tr class="${i==n-1?"cut":""}"><td>${i+1}</td><td>${tl(t.id)}</td><td>${t.w}-${t.l}${t.t?"-"+t.t:""}</td><td>${f(t.pf)}</td><td><span class="chip ${c}">${a}</span></td></tr>`}).join("")}</table></section></main>`}
+
+function teamPage(id){const t=S.T[id];if(!t)return home();const r=t.r,sts=new Set(r.starters||[]),res=new Set(r.reserve||[]);const bench=(r.players||[]).filter(p=>!sts.has(p)&&!res.has(p));
+ const row=p=>`<li class="row"><span><span class="pos">${esc(pp(p))}</span>${esc(pn(p))} <span class="sub">${esc(S.P[p]?.team||"")}</span></span><b>${S.PP[S.sw]?.[p]!=null?f1(S.PP[S.sw][p]):""}</b></li>`;
+ const rs=S.R[id],mx=Math.max(...rs.map(x=>x.pts),1),mine=newsItems().filter(n=>n.ids.includes(+id)&&n.k!=="fa").slice(0,6);
+ return `<main class="one"><section><h2>${esc(t.name)}</h2><p>${t.w}-${t.l}${t.t?"-"+t.t:""} · ${f(t.pf)} PF · ${f1(avg(rs.map(x=>x.pts)))} avg · ${streak(id).n?(streak(id).win?"W":"L")+streak(id).n:""}</p></section>
+ <section><h2>Weekly scores</h2><div class="bars" style="margin-top:20px">${rs.map(x=>`<div style="height:${x.pts/mx*100}%;background:${x.win?"var(--gr)":"var(--r)"}"><span>${Math.round(x.pts)}</span></div>`).join("")}</div><p class="sub">Green = win, red = loss. Weeks 1 to ${S.sw}.</p></section>
+ <section><h2>Starters</h2><ul>${(r.starters||[]).map(row).join("")}</ul><h2 style="margin-top:20px">Bench</h2><ul>${bench.map(row).join("")}</ul>${res.size?`<h2 style="margin-top:20px">Reserve</h2><ul>${[...res].map(row).join("")}</ul>`:""}</section>
+ ${mine.length?`<section><h2>Recent moves</h2>${mine.map(newsHTML).join("")}</section>`:""}</main>`}
+
+function route(){if(!S)return;const h=location.hash.slice(1)||"home",tabs=[["home","Home"],["power","Power rankings"],["race","Playoff race"]];
+ const champ=S.lg.metadata?.latest_league_winner_roster_id;
+ const body=h=="power"?powerPage():h=="race"?racePage():h.startsWith("team-")?teamPage(h.slice(5)):home();
+ const teams=Object.values(S.T).sort((a,b)=>a.name.localeCompare(b.name));
+ app.innerHTML=`<header class="hero">${S.lg.avatar?`<img alt="" src="https://sleepercdn.com/avatars/${S.lg.avatar}">`:""}<div><h1>${esc(S.lg.name)}</h1><p>${S.lg.season} season · Week ${S.sw}${champ&&S.T[champ]?` · Reigning champ: ${esc(tn(champ))}`:""}</p></div></header>
+ <nav>${tabs.map(([k,v])=>`<a class="${h==k?"on":""}" href="#${k}">${v}</a>`).join("")}<a class="${h.startsWith("team-")?"on":""}" href="#team-${teams[0].id}" onclick="return pick(event)">Teams</a></nav>${body}`;window.scrollTo(0,0)}
+window.pick=e=>{e.preventDefault();const ts=Object.values(S.T).sort((a,b)=>a.name.localeCompare(b.name));document.querySelector("main").innerHTML=`<section><h2>Pick a team</h2><ul>${ts.map(t=>`<li class="row"><a href="#team-${t.id}">${esc(t.name)}</a><span class="sub">${t.w}-${t.l}</span></li>`).join("")}</ul></section>`;return false};
+addEventListener("hashchange",route);load();
+</script></body></html>
